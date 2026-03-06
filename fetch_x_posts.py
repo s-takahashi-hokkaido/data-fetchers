@@ -40,6 +40,10 @@ def get_user_id(username, headers):
 
 
 def fetch_all_tweets(user_id, headers, limit=None):
+    # API最小値は10なので、10未満は10として扱う
+    if limit and limit < 10:
+        limit = 10
+
     all_tweets = []
     params = {
         "max_results": 100,
@@ -47,9 +51,8 @@ def fetch_all_tweets(user_id, headers, limit=None):
         "expansions": "referenced_tweets.id,referenced_tweets.id.author_id",
     }
 
-    # 件数指定があり100件未満なら1回のリクエストで済ませる（API最小値は10）
     if limit and limit < 100:
-        params["max_results"] = max(limit, 10)
+        params["max_results"] = limit
 
     label = f"（最大 {limit}件）" if limit else "（全件）"
     page = 1
