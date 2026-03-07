@@ -9,6 +9,11 @@ def cmd_x(args):
     fetch(args.username, count=args.count, output_file=args.output)
 
 
+def cmd_youtube(args):
+    from fetchers.youtube.transcript.client import fetch
+    fetch(args.channel, count=args.count, output_file=args.output, languages=args.lang)
+
+
 def main():
     parser = argparse.ArgumentParser(description="各種SNSからデータを取得する")
     subparsers = parser.add_subparsers(dest="platform", required=True)
@@ -19,6 +24,14 @@ def main():
     x_parser.add_argument("count", nargs="?", type=int, default=None, help="取得件数（省略時は全件取得）")
     x_parser.add_argument("-o", "--output", help="出力ファイル名（デフォルト: <username>_posts.json）")
     x_parser.set_defaults(func=cmd_x)
+
+    # YouTube
+    yt_parser = subparsers.add_parser("youtube", help="YouTube チャンネルの動画字幕を取得")
+    yt_parser.add_argument("channel", help="チャンネルURL、ハンドル名、またはチャンネルID")
+    yt_parser.add_argument("count", nargs="?", type=int, default=None, help="取得件数（省略時は全件取得）")
+    yt_parser.add_argument("-o", "--output", help="出力ファイル名")
+    yt_parser.add_argument("--lang", nargs="+", default=["ja", "en"], help="字幕の言語優先順（デフォルト: ja en）")
+    yt_parser.set_defaults(func=cmd_youtube)
 
     args = parser.parse_args()
     args.func(args)
