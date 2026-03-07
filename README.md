@@ -46,9 +46,9 @@ python cli.py x <ユーザー名> -o output.json
 #### 例
 
 ```bash
-python cli.py x elonmusk          # 全件取得 → elonmusk_posts.json
+python cli.py x elonmusk          # 全件取得 → output/x/elonmusk_posts.json
 python cli.py x elonmusk 50       # 最新50件を取得
-python cli.py x @elonmusk 100 -o elon.json  # @付きもOK
+python cli.py x @elonmusk 100 -o elon.json  # 出力先を指定
 ```
 
 #### 出力形式

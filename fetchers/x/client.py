@@ -100,9 +100,13 @@ def fetch_all_tweets(user_id, headers, limit=None):
 def fetch(username, count=None, output_file=None):
     """エントリポイント: ユーザー名を指定してポストを取得し、JSONファイルに保存する"""
     import json
+    from pathlib import Path
 
     username = username.lstrip("@")
-    output_file = output_file or f"{username}_posts.json"
+
+    output_dir = Path("output/x")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_file = output_file or str(output_dir / f"{username}_posts.json")
 
     token = get_bearer_token()
     headers = {"Authorization": f"Bearer {token}"}
