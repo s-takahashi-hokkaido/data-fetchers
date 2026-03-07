@@ -140,6 +140,52 @@ python cli.py youtube @チャンネルハンドル名 --lang ja en ko
 }
 ```
 
+### YouTube Analyze（動画分析）
+
+Gemini APIで動画の映像+音声を直接分析します。字幕が取れない動画や、映像に依存する情報を取得したい場合に使用します。
+
+GCPプロジェクトで [Vertex AI API](https://console.cloud.google.com/apis/library/aiplatform.googleapis.com) を有効化し、`.env` にプロジェクトIDを設定してください。また、ADC認証と [yt-dlp](https://github.com/yt-dlp/yt-dlp) が必要です。
+
+```bash
+gcloud auth application-default login
+```
+
+```
+GCP_PROJECT_ID=your_project_id
+GCP_LOCATION=us-central1  # 省略時のデフォルト
+```
+
+```bash
+# チャンネルの全動画を分析
+python cli.py youtube-analyze @チャンネルハンドル名
+
+# 最新5件だけ分析
+python cli.py youtube-analyze @チャンネルハンドル名 5
+
+# 出力ファイル名を指定
+python cli.py youtube-analyze @チャンネルハンドル名 -o output.json
+```
+
+#### 出力形式
+
+```json
+{
+  "channel_id": "UCpCb_zpPAIgw6RBZ4JO_Faw",
+  "channel_title": "べけちゃんねる",
+  "total_count": 5,
+  "analyzed_count": 5,
+  "videos": [
+    {
+      "video_id": "zyQ51dqOp_0",
+      "title": "動画タイトル",
+      "description": "動画説明",
+      "published_at": "2026-03-05T11:13:19Z",
+      "analysis": "## タイトル\n..."
+    }
+  ]
+}
+```
+
 ## 注意事項
 
 ### X
@@ -147,8 +193,14 @@ python cli.py youtube @チャンネルハンドル名 --lang ja en ko
 - 従量課金制のため、APIコストが発生します（読み取り: 約$0.005/件）
 - レート制限に達した場合は自動で待機・リトライします
 
-### YouTube
+### YouTube（字幕）
 - 字幕はYouTubeの自動生成字幕を取得（投稿者が手動で付けた字幕がある場合はそちらを優先）
 - 短い動画や音声のない動画は字幕が取得できない場合があります
 - 短時間に大量取得するとYouTubeにIPブロックされる場合があります（リクエスト間に1.5秒のスリープを挿入済み）
 - 自動生成字幕は誤変換を含むことがあります
+
+### YouTube Analyze（動画分析）
+- yt-dlpによるYouTube動画のダウンロードはYouTubeの利用規約的にグレーゾーンです
+- 動画の長さに応じてGemini APIのトークン消費が大きくなります。実行前に確認プロンプトが表示されます
+- Gemini File APIの上限は1ファイル2GBです。低画質（360p〜480p）でダウンロードするため通常は問題ありません
+- ダウンロードした動画ファイルは分析後に自動削除されます
