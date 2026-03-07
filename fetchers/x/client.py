@@ -1,8 +1,5 @@
-#!/usr/bin/env python3
-"""特定のXユーザーの過去ポストを全取得するCLIツール"""
+"""X (Twitter) のユーザー投稿を取得するモジュール"""
 
-import argparse
-import json
 import os
 import sys
 import time
@@ -100,15 +97,12 @@ def fetch_all_tweets(user_id, headers, limit=None):
     return all_tweets
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Xユーザーの過去ポストを全取得する")
-    parser.add_argument("username", help="取得対象のXユーザー名（@なし）")
-    parser.add_argument("count", nargs="?", type=int, default=None, help="取得件数（省略時は全件取得）")
-    parser.add_argument("-o", "--output", help="出力ファイル名（デフォルト: <username>_posts.json）")
-    args = parser.parse_args()
+def fetch(username, count=None, output_file=None):
+    """エントリポイント: ユーザー名を指定してポストを取得し、JSONファイルに保存する"""
+    import json
 
-    username = args.username.lstrip("@")
-    output_file = args.output or f"{username}_posts.json"
+    username = username.lstrip("@")
+    output_file = output_file or f"{username}_posts.json"
 
     token = get_bearer_token()
     headers = {"Authorization": f"Bearer {token}"}
@@ -118,7 +112,7 @@ def main():
     print(f"  ユーザーID: {user_id}", file=sys.stderr)
 
     print(f"ツイートを取得中...", file=sys.stderr)
-    tweets = fetch_all_tweets(user_id, headers, limit=args.count)
+    tweets = fetch_all_tweets(user_id, headers, limit=count)
 
     result = {
         "username": username,
@@ -131,7 +125,3 @@ def main():
         json.dump(result, f, ensure_ascii=False, indent=2)
 
     print(f"\n完了: {len(tweets)}件のポストを {output_file} に保存しました。", file=sys.stderr)
-
-
-if __name__ == "__main__":
-    main()

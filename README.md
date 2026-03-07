@@ -1,6 +1,6 @@
-# fetch_x_posts
+# data-fetchers
 
-特定のXユーザーの過去ポストをJSON形式で取得するCLIツール。
+各種SNSからデータをJSON形式で取得する統一CLIツール。
 
 ## セットアップ
 
@@ -12,38 +12,46 @@ pip install -r requirements.txt
 
 ### 2. APIキーの設定
 
-[X Developer Portal](https://developer.x.com/) でBearer Tokenを取得し、`.env` ファイルに設定してください。
-
 ```bash
 cp .env.example .env
 ```
+
+`.env` ファイルに各プラットフォームのAPIキーを設定してください。
+
+## 使い方
+
+```bash
+python cli.py <platform> [オプション]
+```
+
+### X (Twitter)
+
+[X Developer Portal](https://developer.x.com/) でBearer Tokenを取得し、`.env` に設定してください。
 
 ```
 X_BEARER_TOKEN=your_token_here
 ```
 
-## 使い方
-
 ```bash
 # 全件取得（最大約3,200件）
-python fetch_x_posts.py <ユーザー名>
+python cli.py x <ユーザー名>
 
 # 件数を指定して取得
-python fetch_x_posts.py <ユーザー名> <件数>
+python cli.py x <ユーザー名> <件数>
 
 # 出力ファイル名を指定
-python fetch_x_posts.py <ユーザー名> -o output.json
+python cli.py x <ユーザー名> -o output.json
 ```
 
-### 例
+#### 例
 
 ```bash
-python fetch_x_posts.py elonmusk          # 全件取得 → elonmusk_posts.json
-python fetch_x_posts.py elonmusk 50       # 最新50件を取得
-python fetch_x_posts.py @elonmusk 100 -o elon.json  # @付きもOK
+python cli.py x elonmusk          # 全件取得 → elonmusk_posts.json
+python cli.py x elonmusk 50       # 最新50件を取得
+python cli.py x @elonmusk 100 -o elon.json  # @付きもOK
 ```
 
-## 出力形式
+#### 出力形式
 
 ```json
 {
@@ -76,7 +84,7 @@ python fetch_x_posts.py @elonmusk 100 -o elon.json  # @付きもOK
 }
 ```
 
-### ツイート種別の判定
+#### ツイート種別の判定
 
 | 種別 | `referenced_tweets.type` |
 |------|--------------------------|
